@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: app-2
+  # namespace: expense
+  labels: # these are replica set labels.
+    app: app-2
+    tier: frontend
+
+spec:
+  # modify the replicas according to your case.
+  replicas: 1
+
+  selector:
+    # these are used to select the pod to create replicas.
+    matchLabels:
+      app: app-2
+      tier: frontend
+  # this is pod deffination.
+  template:
+    metadata:
+      # these labels belongs to pod
+      labels:
+        app: app-2
+        tier: frontend
+
+    spec:
+      containers:
+      - name: app-2
+        image: kumarprashanth/app-2:v1
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-2
+  # namespace: expense
+spec:
+  selector:
+    app: app-2
+    tier: frontend
+  ports:
+  - name: nginx-svc-port
+    protocol: TCP
+    port: 80 # this is service port
+    targetPort: 80 # this is container port
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app-2
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:113461833008:certificate/30d9f087-6259-4685-9129-513293c7ed70
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: '443'
+    alb.ingress.kubernetes.io/tags: Environment=dev,Team=test
+
+spec:
+  ingressClassName: alb
+  rules:
+    - host: app-1.daws81.online
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: app-2
+                port:
+                  number: 80
