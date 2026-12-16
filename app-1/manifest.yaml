@@ -45,3 +45,29 @@ spec:
     protocol: TCP
     port: 80 # this is service port
     targetPort: 80 # this is container port
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+    name: echoserver
+    namespace: echoserver
+    annotations:
+        
+        alb.ingress.kubernetes.io/scheme: internet-facing
+        alb.ingress.kubernetes.io/target-type: ip
+        alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:113461833008:certificate/30d9f087-6259-4685-9129-513293c7ed70
+        alb.ingress.kubernetes.io/listen-ports:  '[{"HTTPS": 443}]'
+        alb.ingress.kubernetes.io/tags: Environment=dev,Team=test
+        alb.ingress.kubernetes.io/group.order: expense-1
+spec:
+    rules:
+    - host: "app-1.daws81.online"
+      http:
+        paths:
+        - pathType: Prefix
+          path: "/"
+          backend:
+            service:
+              name: app-1
+              port:
+                number: 80
