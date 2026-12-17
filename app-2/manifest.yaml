@@ -61,7 +61,7 @@ metadata:
 spec:
   ingressClassName: alb
   rules:
-    - host: app-1.daws81.online
+    - host: app-2.daws81.online
       http:
         paths:
           - path: /
